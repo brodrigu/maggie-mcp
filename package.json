@@ -1,0 +1,25 @@
+{
+  "name": "openclaw-mcp",
+  "version": "1.0.0",
+  "description": "MCP bridge between Claude and an OpenClaw instance",
+  "scripts": {
+    "test": "npx tape \"test/**/*.test.mjs\"",
+    "start": "npx arc sandbox --port 8817",
+    "deploy-staging": "npx arc deploy",
+    "lint": "eslint ./src --fix"
+  },
+  "dependencies": {
+    "@architect/functions": "^8.1.6",
+    "jsonwebtoken": "^9.0.2",
+    "ulid": "^2.3.0",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.24.6"
+  },
+  "devDependencies": {
+    "@architect/architect": "^11.2.0",
+    "@architect/eslint-config": "^3.0.0",
+    "eslint": "^9.15.0",
+    "tape": "^5.9.0",
+    "tiny-json-http": "^7.5.1"
+  }
+}

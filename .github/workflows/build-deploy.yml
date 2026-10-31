@@ -1,0 +1,97 @@
+name: Build and deploy
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*' 
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  # Build and test
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+      AWS_ACCESS_KEY_ID: ${{secrets.AWS_ACCESS_KEY_ID}}
+      AWS_SECRET_ACCESS_KEY: ${{secrets.AWS_SECRET_ACCESS_KEY}}
+      BRIDGE_JWT_SECRET: ${{secrets.BRIDGE_JWT_SECRET}}
+      SLACK_TOKEN: ${{secrets.SLACK_TOKEN}}
+      ARC_USE_ENV: true
+      ARC_ENV: testing
+    steps:
+      - name: Cancel previous runs
+        uses: styfle/cancel-workflow-action@0.12.1
+
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 23
+
+      - name: Env
+        shell: bash
+        run: |
+          echo "Event name: ${{ github.event_name }}"
+          echo "Git ref:    ${{ github.ref }}"
+          echo "GH actor:   ${{ github.actor }}"
+          echo "SHA:        ${{ github.sha }}"
+          VER=`node --version`; echo "Node ver:   $VER"
+          VER=`npm --version`; echo "npm ver:    $VER"
+
+      - name: Install dependencies
+        uses: bahmutov/npm-install@v1
+
+      - name: Install Architect
+        shell: bash
+        run: npm install @architect/architect
+
+      - name: Vendor dist files
+        shell: bash
+        run: npm run dist --if-present
+
+      - name: Hydrate
+        shell: bash
+        run: npx arc hydrate
+
+      - name: Env
+        shell: bash
+        run: npx arc env --yes
+
+      - name: Test
+        shell: bash
+        run: npm test
+
+
+  # Deploy main branch to staging and git tags to production
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy app
+        uses: architect/action-deploy@v1
+        with:
+          aws_access_key_id: ${{secrets.AWS_ACCESS_KEY_ID}}
+          aws_secret_access_key: ${{secrets.AWS_SECRET_ACCESS_KEY}}
+          node-version: 20
+
+  # Notify Slack about deployment
+  notify:
+    needs: deploy
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post text to a Slack channel
+        uses: slackapi/slack-github-action@v2.0.0
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_TOKEN }}
+          payload: |
+            channel: 'C08K0CC45GC'
+            text: "${{ startsWith(github.ref, 'refs/tags/v') && 'Production' || 'Staging' }} OpenClaw MCP Deployment ${{ job.status }}!\n ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
