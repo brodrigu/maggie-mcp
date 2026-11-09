@@ -67,6 +67,10 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    # architect/action-deploy cancels superseded runs internally, which needs actions: write
+    permissions:
+      actions: write
+      contents: read
 
     steps:
       - name: Deploy app
