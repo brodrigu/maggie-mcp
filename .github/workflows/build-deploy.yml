@@ -21,7 +21,6 @@ jobs:
       CI: true
       AWS_ACCESS_KEY_ID: ${{secrets.AWS_ACCESS_KEY_ID}}
       AWS_SECRET_ACCESS_KEY: ${{secrets.AWS_SECRET_ACCESS_KEY}}
-      BRIDGE_JWT_SECRET: ${{secrets.BRIDGE_JWT_SECRET}}
       ARC_USE_ENV: true
       ARC_ENV: testing
     steps:
@@ -57,10 +56,6 @@ jobs:
       - name: Hydrate
         shell: bash
         run: npx arc hydrate
-
-      - name: Env
-        shell: bash
-        run: npx arc env --yes
 
       - name: Test
         shell: bash

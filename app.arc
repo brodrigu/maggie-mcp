@@ -21,7 +21,7 @@ tasks
   name byStatus
 
 @aws
-profile default
+profile brodrigu
 region us-west-2
 architecture arm64
 timeout 60
