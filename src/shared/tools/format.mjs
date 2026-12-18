@@ -7,8 +7,8 @@ export const formatTask = (task) => {
         out.result = task.result;
     } else {
         out.note = task.status === 'claimed'
-            ? 'OpenClaw picked this up and is working on it'
-            : 'Waiting for OpenClaw to pick this up';
+            ? 'Maggie picked this up and is working on it'
+            : 'Waiting for Maggie to pick this up';
     }
     return [{ type: 'text', text: JSON.stringify(out, null, 2) }];
 };

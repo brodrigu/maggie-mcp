@@ -1,6 +1,6 @@
 import arc from '@architect/functions';
 import { sendJSONResponse, sendResponse } from '@architect/shared/response.mjs';
-import { withRole } from '@architect/shared/middleware.mjs';
+import { withAuth } from '@architect/shared/middleware.mjs';
 import { completeTask } from '@architect/shared/tasks.mjs';
 
 const baseHandler = async (req) => {
@@ -15,4 +15,4 @@ const baseHandler = async (req) => {
     return sendJSONResponse(200, { id: outcome.task.id, status: outcome.task.status });
 };
 
-export const handler = arc.http.async(withRole('openclaw', baseHandler));
+export const handler = arc.http.async(withAuth(baseHandler));

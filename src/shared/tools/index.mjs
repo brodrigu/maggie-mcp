@@ -1,9 +1,9 @@
-import askOpenclaw from './ask-openclaw.mjs';
-import getOpenclawResult from './get-openclaw-result.mjs';
+import askMaggie from './ask-maggie.mjs';
+import getMaggieResult from './get-maggie-result.mjs';
 
 export const tools = [
-    askOpenclaw,
-    getOpenclawResult
+    askMaggie,
+    getMaggieResult
 ];
 
 export default tools;

@@ -1,7 +1,7 @@
 {
-  "name": "openclaw-mcp",
+  "name": "maggie-mcp",
   "version": "1.0.0",
-  "description": "MCP bridge between Claude and an OpenClaw instance",
+  "description": "MCP bridge between Claude and Maggie (a local Claude Code)",
   "scripts": {
     "test": "npx tape \"test/**/*.test.mjs\"",
     "start": "npx arc sandbox --port 8817",
@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@architect/functions": "^8.1.6",
-    "jsonwebtoken": "^9.0.2",
     "ulid": "^2.3.0",
     "zod": "^3.23.8",
     "zod-to-json-schema": "^3.24.6"
