@@ -1,6 +1,6 @@
 import { sendRPCResponse } from './response.mjs';
 
-export const handleRPCRequest = async (req, tools, user) => {
+export const handleRPCRequest = async (req, tools) => {
     let body;
     try {
         body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
@@ -22,7 +22,7 @@ export const handleRPCRequest = async (req, tools, user) => {
         return sendRPCResponse(body.id, {
             protocolVersion: '2025-06-18',
             capabilities: { tools: {} },
-            serverInfo: { name: 'OpenClaw Bridge', version: '1.0.0' }
+            serverInfo: { name: 'Maggie', version: '1.0.0' }
         });
     case 'ping':
         return sendRPCResponse(body.id, {});
@@ -31,19 +31,19 @@ export const handleRPCRequest = async (req, tools, user) => {
             tools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))
         });
     case 'tools/call':
-        return handleToolsCall(body.id, body.params, tools, user);
+        return handleToolsCall(body.id, body.params, tools);
     default:
         return sendRPCResponse(body.id, null, { code: -32601, message: 'Method not found' });
     }
 };
 
-const handleToolsCall = async (id, params, tools, user) => {
+const handleToolsCall = async (id, params, tools) => {
     const tool = tools.find(t => t.name === params?.name);
     if (!tool) {
         return sendRPCResponse(id, null, { code: -32601, message: 'Tool not found' });
     }
     try {
-        const content = await tool.handler(params.arguments || {}, user);
+        const content = await tool.handler(params.arguments || {});
         return sendRPCResponse(id, { content });
     } catch (error) {
         return sendRPCResponse(id, null, {

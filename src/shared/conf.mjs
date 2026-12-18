@@ -1,8 +1,9 @@
 const isDeployed = ['staging', 'production'].includes(process.env.ARC_ENV);
 
 const conf = {
-    // Dedicated secret (not the shared pacific-apps JWT_SECRET): a token here can make OpenClaw run things.
-    jwtSecretKey: process.env.BRIDGE_JWT_SECRET || (isDeployed ? undefined : 'local-dev-bridge-secret'),
+    // Shared secret sent as `Authorization: Bearer <secret>` by both the MCP client and the worker.
+    // Anyone holding it can make the worker run Claude Code, so use a long random value.
+    sharedSecret: process.env.BRIDGE_SECRET || (isDeployed ? undefined : 'local-dev-bridge-secret'),
     taskTtlSeconds: 60 * 60 * 24 * 60, // requests and responses are kept for 60 days
     maxWaitSeconds: 25, // API Gateway HTTP APIs cut integrations off at 30s
     pollIntervalMs: 500,

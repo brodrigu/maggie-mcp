@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import conf from './conf.mjs';
 import { sendResponse, sendOptionsResponse } from './response.mjs';
 
@@ -32,26 +32,24 @@ const getToken = (req) => {
     return req.query?.token || null;
 };
 
-// role is 'claude' or 'openclaw'; tokens with isAdmin may use either side
-export const withRole = (role, handler) => {
+const digest = (value) => createHash('sha256').update(value).digest();
+
+const secretMatches = (given) => timingSafeEqual(digest(given), digest(conf.sharedSecret));
+
+// Requires the shared secret as a Bearer token (or ?token= fallback)
+export const withAuth = (handler) => {
     return async (req) => {
-        if (!conf.jwtSecretKey) {
-            console.log('BRIDGE_JWT_SECRET is not configured');
+        if (!conf.sharedSecret) {
+            console.log('BRIDGE_SECRET is not configured');
             return sendResponse(500, 'server misconfigured');
         }
         const token = getToken(req);
         if (!token) {
             return sendResponse(401, 'missing token');
         }
-        let user;
-        try {
-            user = jwt.verify(token, conf.jwtSecretKey);
-        } catch (e) {
-            return sendResponse(401, `invalid token: ${e.message}`);
+        if (!secretMatches(token)) {
+            return sendResponse(401, 'invalid token');
         }
-        if (user.role !== role && !user.isAdmin) {
-            return sendResponse(403, `token requires role '${role}'`);
-        }
-        return handler(req, user);
+        return handler(req);
     };
 };
