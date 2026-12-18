@@ -1,4 +1,4 @@
-# openclaw-mcp
+# maggie-mcp
 
 MCP bridge between Claude and Maggie (a local Claude Code), built on Architect.
 

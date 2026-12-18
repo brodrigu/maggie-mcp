@@ -2,7 +2,7 @@
 // Runs on the machine hosting Maggie. Long-polls the bridge for tasks from Claude, runs each one
 // against local Claude Code (`claude -p`), and posts the reply back. Node 18+, no dependencies.
 //
-//   BRIDGE_URL=https://openclaw-mcp.pacific-apps.com BRIDGE_SECRET=<shared secret> \
+//   BRIDGE_URL=https://maggie-mcp.pacific-apps.com BRIDGE_SECRET=<shared secret> \
 //   CLAUDE_WORKDIR=/path/to/dir node maggie-worker.mjs
 //
 // WARNING: tasks run with --dangerously-skip-permissions, so anyone with BRIDGE_SECRET can make

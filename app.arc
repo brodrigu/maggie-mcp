@@ -1,5 +1,5 @@
 @app
-openclaw-mcp
+maggie-mcp
 
 @http
 get /
